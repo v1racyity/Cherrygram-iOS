@@ -65,7 +65,10 @@ app.patch("/api/me", auth, async (req, res, next) => {
   try {
     const input = z.object({
       displayName: z.string().trim().min(1).max(48).optional(),
-      avatarUrl: z.string().url().max(500).nullable().optional()
+      avatarUrl: z.string().url().max(500).nullable().optional(),
+      bio: z.string().trim().max(160).nullable().optional(),
+      showLastSeen: z.boolean().optional(),
+      isSearchable: z.boolean().optional()
     }).refine(value => Object.keys(value).length > 0).parse(req.body);
     const result = await pool.query(
       "UPDATE users SET display_name=COALESCE($1,display_name), avatar_url=CASE WHEN $2::boolean THEN $3 ELSE avatar_url END, bio=CASE WHEN $4::boolean THEN $5 ELSE bio END, show_last_seen=COALESCE($6,show_last_seen), is_searchable=COALESCE($7,is_searchable) WHERE id=$8 RETURNING id,username,display_name,avatar_url,bio,show_last_seen,is_searchable,created_at",
