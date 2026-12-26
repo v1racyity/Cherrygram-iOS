@@ -59,6 +59,29 @@ app.post("/api/auth/login", async (req, res, next) => {
 
 app.get("/api/me", auth, (req, res) => res.json({ user: req.user }));
 
+app.get("/api/users/search", auth, async (req, res, next) => {
+  try {
+    const q = String(req.query.q ?? "").trim().toLowerCase();
+    if (q.length < 2) return res.json({ users: [] });
+    const result = await pool.query("SELECT id,username,display_name FROM users WHERE username LIKE $1 AND id<>$2 ORDER BY username LIMIT 20", [`%${q}%`, req.user.id]);
+    res.json({ users: result.rows });
+  } catch (error) { next(error); }
+});
+
+app.post("/api/conversations", auth, async (req, res, next) => {
+  const client = await pool.connect();
+  try {
+    const input = z.object({ memberIds: z.array(z.string().uuid()).min(1).max(49), title: z.string().max(100).optional() }).parse(req.body);
+    const members = [...new Set([req.user.id, ...input.memberIds])];
+    await client.query("BEGIN");
+    const created = await client.query("INSERT INTO conversations(title,is_group) VALUES($1,$2) RETURNING id,title,is_group,created_at", [input.title ?? null, members.length > 2]);
+    for (const memberId of members) await client.query("INSERT INTO conversation_members(conversation_id,user_id) VALUES($1,$2)", [created.rows[0].id, memberId]);
+    await client.query("COMMIT");
+    res.status(201).json({ conversation: created.rows[0] });
+  } catch (error) { await client.query("ROLLBACK"); next(error); }
+  finally { client.release(); }
+});
+
 app.get("/api/conversations", auth, async (req, res, next) => {
   try {
     const result = await pool.query(`
