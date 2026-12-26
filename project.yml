@@ -8,10 +8,9 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: .
-        excludes:
-          - project.yml
-          - README.md
+      - path: CherrygramApp.swift
+      - path: ContentView.swift
+      - path: web
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.cherrygram.ios
