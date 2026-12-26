@@ -12,6 +12,8 @@ import { z } from "zod";
 
 const { Pool } = pg;
 const app = express();
+// Render runs behind a trusted reverse proxy; required for rate-limit client IP detection.
+app.set("trust proxy", 1);
 const server = createServer(app);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false });
 const JWT_SECRET = process.env.JWT_SECRET;
