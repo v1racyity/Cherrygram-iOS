@@ -22,13 +22,13 @@ private enum CherryAPI {
         let token: String
     }
 
-    struct Member: Decodable, Identifiable {
+    struct Member: Decodable, Identifiable, Hashable {
         let id: String
         let username: String
         let displayName: String
     }
 
-    struct Conversation: Decodable, Identifiable {
+    struct Conversation: Decodable, Identifiable, Hashable {
         let id: String
         let title: String?
         let members: [Member]
