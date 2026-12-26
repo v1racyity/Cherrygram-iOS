@@ -30,7 +30,7 @@ async function auth(req, res, next) {
     const value = req.headers.authorization?.replace(/^Bearer\s+/i, "");
     if (!value) return res.status(401).json({ error: "Authentication required" });
     const payload = jwt.verify(value, JWT_SECRET, { issuer: "cherrygram-api" });
-    const result = await pool.query("SELECT id, username, display_name, avatar_url, created_at FROM users WHERE id=$1", [payload.sub]);
+    const result = await pool.query("SELECT id, username, display_name, avatar_url, bio, show_last_seen, is_searchable, created_at FROM users WHERE id=$1", [payload.sub]);
     if (!result.rowCount) return res.status(401).json({ error: "Invalid session" });
     req.user = result.rows[0];
     next();
@@ -43,7 +43,7 @@ app.post("/api/auth/register", async (req, res, next) => {
   try {
     const input = z.object({ username: z.string().min(3).max(24).regex(/^[a-zA-Z0-9_]+$/), password: z.string().min(10).max(72), displayName: z.string().min(1).max(48) }).parse(req.body);
     const hash = await bcrypt.hash(input.password, 12);
-    const result = await pool.query("INSERT INTO users(username,password_hash,display_name) VALUES($1,$2,$3) RETURNING id,username,display_name,avatar_url,created_at", [input.username.toLowerCase(), hash, input.displayName]);
+    const result = await pool.query("INSERT INTO users(username,password_hash,display_name) VALUES($1,$2,$3) RETURNING id,username,display_name,avatar_url,bio,show_last_seen,is_searchable,created_at", [input.username.toLowerCase(), hash, input.displayName]);
     res.status(201).json({ user: result.rows[0], token: tokenFor(result.rows[0]) });
   } catch (error) { if (error.code === "23505") return res.status(409).json({ error: "Username is already taken" }); next(error); }
 });
@@ -68,8 +68,8 @@ app.patch("/api/me", auth, async (req, res, next) => {
       avatarUrl: z.string().url().max(500).nullable().optional()
     }).refine(value => Object.keys(value).length > 0).parse(req.body);
     const result = await pool.query(
-      "UPDATE users SET display_name=COALESCE($1,display_name), avatar_url=CASE WHEN $2::boolean THEN $3 ELSE avatar_url END WHERE id=$4 RETURNING id,username,display_name,avatar_url,created_at",
-      [input.displayName ?? null, Object.hasOwn(input, "avatarUrl"), input.avatarUrl ?? null, req.user.id]
+      "UPDATE users SET display_name=COALESCE($1,display_name), avatar_url=CASE WHEN $2::boolean THEN $3 ELSE avatar_url END, bio=CASE WHEN $4::boolean THEN $5 ELSE bio END, show_last_seen=COALESCE($6,show_last_seen), is_searchable=COALESCE($7,is_searchable) WHERE id=$8 RETURNING id,username,display_name,avatar_url,bio,show_last_seen,is_searchable,created_at",
+      [input.displayName ?? null, Object.hasOwn(input, "avatarUrl"), input.avatarUrl ?? null, Object.hasOwn(input, "bio"), input.bio ?? null, input.showLastSeen ?? null, input.isSearchable ?? null, req.user.id]
     );
     res.json({ user: result.rows[0] });
   } catch (error) { next(error); }
@@ -87,7 +87,7 @@ app.get("/api/users/search", auth, async (req, res, next) => {
   try {
     const q = String(req.query.q ?? "").trim().toLowerCase();
     if (q.length < 2) return res.json({ users: [] });
-    const result = await pool.query("SELECT id,username,display_name FROM users WHERE username LIKE $1 AND id<>$2 ORDER BY username LIMIT 20", [`%${q}%`, req.user.id]);
+    const result = await pool.query("SELECT id,username,display_name FROM users WHERE username LIKE $1 AND id<>$2 AND is_searchable=TRUE ORDER BY username LIMIT 20", [`%${q}%`, req.user.id]);
     res.json({ users: result.rows });
   } catch (error) { next(error); }
 });
