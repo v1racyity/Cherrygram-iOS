@@ -32,7 +32,7 @@ private enum CherryAPI {
     struct Conversation: Decodable, Identifiable, Hashable {
         let id: String
         let title: String?
-        let members: [Member]
+        let members: [Member]?
     }
     struct ConversationsResponse: Decodable { let conversations: [Conversation] }
     struct ConversationResponse: Decodable { let conversation: Conversation }
@@ -240,13 +240,13 @@ struct ContentView: View {
     }
 
     private func conversationCell(_ conversation: CherryAPI.Conversation) -> some View {
-        let other = conversation.members.first { $0.id != user?.id }
+        let other = (conversation.members ?? []).first { $0.id != user?.id }
         let title = conversation.title ?? other?.displayName ?? other?.username ?? "Групповой чат"
         return HStack(spacing: 13) {
             AvatarView(name: title, url: nil, size: 55)
             VStack(alignment: .leading, spacing: 5) {
                 Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
-                Text(other.map { "@\($0.username)" } ?? "\(conversation.members.count) участника")
+                Text(other.map { "@\($0.username)" } ?? "\((conversation.members ?? []).count) участника")
                     .font(.system(size: 13)).foregroundStyle(CherryTheme.muted)
             }
             Spacer()
@@ -573,7 +573,7 @@ private struct ConversationView: View {
     @State private var didLoad = false
 
     private var chatTitle: String {
-        conversation.title ?? conversation.members.first(where: { $0.id != currentUser.id })?.displayName ?? "Чат"
+        conversation.title ?? (conversation.members ?? []).first(where: { $0.id != currentUser.id })?.displayName ?? "Чат"
     }
 
     var body: some View {
