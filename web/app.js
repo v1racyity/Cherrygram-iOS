@@ -4,7 +4,8 @@ const demoChats=[
 {id:"saved",name:"Избранное",letter:"★",color:"blue",time:"Вчера",preview:"Личное пространство",messages:[["Это твоё локальное избранное в демо-режиме.",false,"Вчера"]]}
 ];
 let chats=[...demoChats],active=null,token=localStorage.getItem("cg_token"),user=null,authMode="register",socket=null;
-const apiBase=()=> (localStorage.getItem("cg_api")||"").replace(/\/$/,"");
+const DEFAULT_API_URL="https://cherrygram-api-goqa.onrender.com";
+const apiBase=()=> (localStorage.getItem("cg_api")||DEFAULT_API_URL).replace(/\/$/,"");
 async function api(path,options={}){const base=apiBase();if(!base)throw new Error("Сначала укажи адрес своего Cherrygram API в настройках.");const response=await fetch(base+path,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Ошибка API");return data}
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2800)}
 function escapeHTML(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
