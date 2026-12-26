@@ -80,7 +80,7 @@ app.patch("/api/me", auth, async (req, res, next) => {
 
 app.get("/api/users/:username", auth, async (req, res, next) => {
   try {
-    const result = await pool.query("SELECT id,username,display_name,avatar_url,created_at FROM users WHERE username=$1", [req.params.username.toLowerCase()]);
+    const result = await pool.query("SELECT id,username,display_name,avatar_url,created_at FROM users WHERE username=$1 AND is_searchable=TRUE", [req.params.username.toLowerCase()]);
     if (!result.rowCount) return res.status(404).json({ error: "User not found" });
     res.json({ user: result.rows[0] });
   } catch (error) { next(error); }
