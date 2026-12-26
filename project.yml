@@ -1,0 +1,24 @@
+name: Cherrygram
+options:
+  bundleIdPrefix: app.cherrygram
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Cherrygram:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - project.yml
+          - README.md
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.cherrygram.ios
+        PRODUCT_NAME: Cherrygram
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_CFBundleDisplayName: Cherrygram
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.social-networking
+        GENERATE_INFOPLIST_FILE: YES
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
