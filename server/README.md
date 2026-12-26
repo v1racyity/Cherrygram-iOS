@@ -17,7 +17,7 @@ Independent backend for the Cherrygram messenger. This service does not use Tele
 - `GET /api/health`
 - `POST /api/auth/register` — `{ "username", "password", "displayName" }`
 - `POST /api/auth/login` — `{ "username", "password" }`
-- `GET /api/me` — Bearer token required
+- `GET /api/me` — Bearer token required\n- `PATCH /api/me` — update `displayName` and/or `avatarUrl`\n- `GET /api/users/:username` — public profile, Bearer token required\n- `GET /api/users/search?q=...` — search users, Bearer token required\n- `POST /api/conversations` — create a chat with `{ "memberIds": ["user-uuid"] }`
 - `GET /api/conversations` — Bearer token required
 - `GET /api/conversations/:id/messages` — Bearer token required
 - `POST /api/conversations/:id/messages` — `{ "body" }`, Bearer token required
@@ -25,3 +25,4 @@ Independent backend for the Cherrygram messenger. This service does not use Tele
 
 ## Current MVP limits
 Conversation creation, invitations, password reset, email/phone verification, file uploads, push notifications, message editing/deletion and end-to-end encryption are not implemented yet. Do not use this MVP for sensitive conversations. Deploy behind HTTPS and configure backups, monitoring and strict CORS before inviting users.
+\n## Web client connection\nIn the web preview, open the gear icon and enter the deployed API base URL (without a trailing slash). Then use “Войти / создать аккаунт”. The browser stores the session token locally. Configure `WEB_ORIGIN` to the exact deployed web origin before production use.\n
