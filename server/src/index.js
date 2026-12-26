@@ -15,7 +15,18 @@ const app = express();
 // Render runs behind a trusted reverse proxy; required for rate-limit client IP detection.
 app.set("trust proxy", 1);
 const server = createServer(app);
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false });
+// Prefer Neon’s pooled hostname for Render-to-Neon connections. Keep the
+// username, password, database and query parameters from the configured URL.
+const databaseUrl = new URL(process.env.DATABASE_URL);
+if (/^ep-[^.]+\\.c-/.test(databaseUrl.hostname) && !databaseUrl.hostname.includes("-pooler")) {
+  databaseUrl.hostname = databaseUrl.hostname.replace(/^(ep-[^.]+)(\\.c-)/, "$1-pooler$2");
+}
+const pool = new Pool({
+  connectionString: databaseUrl.toString(),
+  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+  connectionTimeoutMillis: 15000,
+  keepAlive: true
+});
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET || JWT_SECRET.length < 32) throw new Error("JWT_SECRET must be at least 32 characters");
 
