@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111018">
+  <meta name="description" content="Cherrygram — независимый веб-интерфейс мессенджера.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <title>Cherrygram</title>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="brand"><div class="brand-mark">✦</div><div><b>cherrygram</b><small>WEB</small></div><button class="icon-btn mobile-close" id="closeSidebar" aria-label="Закрыть">×</button></header>
+      <div class="search"><span>⌕</span><input id="searchInput" placeholder="Поиск" autocomplete="off"></div>
+      <div class="section-label">СООБЩЕНИЯ <button id="newChat" class="tiny-btn">＋</button></div>
+      <nav class="chat-list" id="chatList"></nav>
+      <footer class="profile"><div class="avatar you">Е</div><div><b>Мой профиль</b><small>Локальный просмотр</small></div><button class="icon-btn" id="settingsBtn">⚙</button></footer>
+    </aside>
+    <main class="main">
+      <header class="topbar"><button class="icon-btn menu-btn" id="menuBtn">☰</button><div class="top-title"><b id="topName">Cherrygram</b><small id="topStatus">Веб-интерфейс · демо-режим</small></div><button class="icon-btn" id="moreBtn">···</button></header>
+      <section class="welcome" id="welcome"><div class="hero-icon">✦</div><h1>Welcome to <span>Cherrygram</span></h1><p>Твой мессенджер в новом оформлении.</p><div class="demo-note">Сейчас открыт демонстрационный режим. Сообщения не отправляются в Telegram.</div></section>
+      <section class="conversation hidden" id="conversation"><div class="messages" id="messages"></div><form class="composer" id="composer"><button type="button" class="icon-btn" id="attachBtn">＋</button><input id="messageInput" placeholder="Написать сообщение…" autocomplete="off"><button class="send-btn" type="submit">➤</button></form></section>
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
