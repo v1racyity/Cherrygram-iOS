@@ -18,8 +18,8 @@ const server = createServer(app);
 // Prefer Neon’s pooled hostname for Render-to-Neon connections. Keep the
 // username, password, database and query parameters from the configured URL.
 const databaseUrl = new URL(process.env.DATABASE_URL);
-if (/^ep-[^.]+\\.c-/.test(databaseUrl.hostname) && !databaseUrl.hostname.includes("-pooler")) {
-  databaseUrl.hostname = databaseUrl.hostname.replace(/^(ep-[^.]+)(\\.c-)/, "$1-pooler$2");
+if (/^ep-[^.]+\.c-/.test(databaseUrl.hostname) && !databaseUrl.hostname.includes("-pooler")) {
+  databaseUrl.hostname = databaseUrl.hostname.replace(/^(ep-[^.]+)(\.c-)/, "$1-pooler$2");
 }
 const pool = new Pool({
   connectionString: databaseUrl.toString(),
