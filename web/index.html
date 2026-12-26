@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="auth-screen hidden" id="authScreen"><form class="auth-card" id="authForm"><div class="hero-icon">✦</div><h1>Cherrygram</h1><p id="authCaption">Создай свой аккаунт</p><label>Имя пользователя<input id="authUsername" minlength="3" maxlength="24" required placeholder="username"></label><label>Отображаемое имя<input id="authDisplay" maxlength="48" placeholder="Как тебя зовут?"></label><label>Пароль<input id="authPassword" type="password" minlength="10" required placeholder="Минимум 10 символов"></label><button class="send-btn auth-submit" id="authSubmit" type="submit">Создать аккаунт</button><button type="button" class="auth-switch" id="authSwitch">Уже есть аккаунт? Войти</button><small id="authError"></small></form></div>\n  <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <header class="brand"><div class="brand-mark">✦</div><div><b>cherrygram</b><small>WEB</small></div><button class="icon-btn mobile-close" id="closeSidebar" aria-label="Закрыть">×</button></header>
       <div class="search"><span>⌕</span><input id="searchInput" placeholder="Поиск" autocomplete="off"></div>
       <div class="section-label">СООБЩЕНИЯ <button id="newChat" class="tiny-btn">＋</button></div>
