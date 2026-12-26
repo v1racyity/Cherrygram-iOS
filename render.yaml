@@ -3,6 +3,7 @@ services:
     name: cherrygram-api
     runtime: node
     plan: free
+    region: frankfurt
     rootDir: server
     buildCommand: npm install
     startCommand: npm run db:migrate && npm start
@@ -11,8 +12,17 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: cherrygram-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: WEB_ORIGIN
         value: https://v1racyity.github.io
+
+databases:
+  - name: cherrygram-db
+    databaseName: cherrygram
+    user: cherrygram
+    plan: free
+    region: frankfurt
