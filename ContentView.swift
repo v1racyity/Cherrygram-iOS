@@ -95,15 +95,15 @@ private enum CherryAPI {
     }
 
     static func conversations(token: String) async throws -> [Conversation] {
-        try await request("api/conversations", token: token).conversations
+        (try await request("api/conversations", token: token) as ConversationsResponse).conversations
     }
 
     static func messages(token: String, conversationId: String) async throws -> [Message] {
-        try await request("api/conversations/\(conversationId)/messages", token: token).messages
+        (try await request("api/conversations/\(conversationId)/messages", token: token) as MessagesResponse).messages
     }
 
     static func send(token: String, conversationId: String, body: String) async throws -> Message {
-        try await request("api/conversations/\(conversationId)/messages", method: "POST", token: token, body: ["body": body]).message
+        (try await request("api/conversations/\(conversationId)/messages", method: "POST", token: token, body: ["body": body]) as MessageResponse).message
     }
 }
 
